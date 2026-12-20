@@ -1,0 +1,10 @@
+Test: End-to-end alert lifecycle
+Date: 2026-12-16
+Fault: Controlled API container shutdown
+Alert: IPAMApiUnavailable
+Severity: critical
+Alertmanager status: active
+Alert starts at: 2026-12-16T23:17:29.517Z
+Recovery: API container restarted
+Active alerts after 45-second wait: 0
+Result: PASSED

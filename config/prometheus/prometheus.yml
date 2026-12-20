@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  - job_name: "ipam-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "ipam-api-observability:8000"
+
+  - job_name: "ipam-monitor"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "ipam-monitor:9101"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "ipam-alertmanager:9093"

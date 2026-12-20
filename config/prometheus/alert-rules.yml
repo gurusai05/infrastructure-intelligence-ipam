@@ -1,0 +1,49 @@
+groups:
+  - name: ipam-reliability
+    rules:
+      - alert: IPAMApiUnavailable
+        expr: up{job="ipam-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "IPAM API metrics endpoint unavailable"
+
+      - alert: IPAMMonitorUnavailable
+        expr: up{job="ipam-monitor"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "IPAM monitoring service unavailable"
+
+      - alert: IPAMHighErrorRate
+        expr: sum(rate(ipam_http_requests_total{status=~"5.."}[1m])) / sum(rate(ipam_http_requests_total[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx error rate exceeds 5 percent"
+
+      - alert: IPAMHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(ipam_http_request_duration_seconds_bucket[1m]))) > 0.25
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 request latency exceeds 250ms"
+
+      - alert: IPAMNetworkIncident
+        expr: ipam_active_incidents > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Active network validation incident detected"
+
+      - alert: IPAMMonitoringStalled
+        expr: time() - ipam_monitor_last_success_timestamp_seconds > 90
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring scan has exceeded freshness threshold"
